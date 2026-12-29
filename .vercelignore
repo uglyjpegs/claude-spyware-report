@@ -2,6 +2,8 @@
 .gitignore
 node_modules
 private
+anthropic-claim
 docs/demand-letter.md
 docs/evidence-log.txt
+docs/evidence-report.md
 *.local

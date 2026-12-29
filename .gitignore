@@ -2,6 +2,7 @@ docs/demand-letter.md
 docs/evidence-log.txt
 docs/evidence-report.md
 private/
+anthropic-claim/
 .vercel/
 node_modules/
 *.local
