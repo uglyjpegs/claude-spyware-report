@@ -1,15 +1,22 @@
-# Umber Finch — documentation report
+# Umber Finch — Anthropic's Hidden Device Scanner in Claude Desktop
 
-Independent, sourced documentation of **"Umber Finch,"** a hidden device-inspection
-component that shipped inside Anthropic's Claude Desktop application.
+**Live Interactive Report:** https://claude-spyware-report.vercel.app
 
-- **[REPORT.md](REPORT.md)** — the full report (every claim labelled confirmed / researcher / observed / opinion).
-- **index.html** — the same report as a self-contained static website (deploys as-is).
-- **docs/researcher-writeup.md** — a copy of the independent developers' original analysis (GitHub, in Chinese).
+Independent, sourced documentation of **"Umber Finch,"** a concealed, encrypted device-inspection module that shipped inside Anthropic's Claude Desktop for Windows—pulling TPM security-chip keys, counting keystrokes, checking antivirus state, and mapping local networks without user consent or opt-out.
 
-Not affiliated with or endorsed by Anthropic. "Claude" and "Anthropic" are used
-nominatively to identify the products and company discussed. Claims are labelled by
-source — follow the sources and judge for yourself.
+![How Umber Finch Ran on Users' Windows Machines](assets/fig1-architecture.png)
 
-> Personal evidence (a hash-stamped machine capture and a private demand letter) is
-> **intentionally excluded** from this repository to protect the owner's privacy.
+## What's in this repository
+
+- **[Live Website (`index.html`)](https://claude-spyware-report.vercel.app)** — Interactive report with a filterable scan-surface explorer, zoomable figures, and a read-only Windows PowerShell self-check.
+- **[REPORT.md](REPORT.md)** — Full long-form markdown report with every claim labelled by source (`[CONFIRMED]`, `[RESEARCHER]`, `[OBSERVED]`, `[OPINION]`).
+- **[assets/](assets/)** — Referenced report figures (`fig1-architecture.png`, `fig2-version-audit.png`) and social preview card (`og-image.png`).
+- **[docs/researcher-writeup.md](docs/researcher-writeup.md)** — Mirror of the independent developers' original LiteLoaderCC teardown (Dec 25, 2026; in Chinese).
+
+![What Was Removed vs. What Still Ships in Build 20.3155.2](assets/fig2-version-audit.png)
+
+---
+
+*Not affiliated with or endorsed by Anthropic. "Claude" and "Anthropic" are used nominatively to identify the products and company discussed. Technical findings are sourced to a public teardown that Anthropic has not disputed; Anthropic's quoted statements are its own.*
+
+> Personal evidence (a hash-stamped machine capture and private legal correspondence) is **intentionally excluded** from this repository and deployment.
