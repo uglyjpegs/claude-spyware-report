@@ -1,0 +1,7 @@
+docs/demand-letter.md
+docs/evidence-log.txt
+docs/evidence-report.md
+private/
+.vercel/
+node_modules/
+*.local

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umber Finch — Anthropic's Hidden Device Scan in Claude Desktop</title>
+<meta name="description" content="A sourced documentation report on 'Umber Finch', a hidden device-inspection component that shipped inside Anthropic's Claude Desktop application.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Umber Finch — Anthropic's Hidden Device Scan in Claude Desktop">
+<meta property="og:description" content="What Claude Desktop scanned, what Anthropic admitted, and what is still in the app. Sourced, with claims labelled confirmed vs. alleged.">
+<meta property="og:type" content="article">
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#14181d; --ink:#e8ebee; --muted:#9aa4af; --line:#262c33;
+    --accent:#ff6a3d; --confirmed:#2fae66; --researcher:#4a9bd4; --observed:#c9a227; --opinion:#b06ad6;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);padding:56px 0 34px;background:radial-gradient(1200px 300px at 50% -40%,rgba(255,106,61,.12),transparent)}
+  header h1{font-size:2.15rem;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+  header .sub{color:var(--muted);font-size:1.05rem;margin:0}
+  header .updated{color:var(--muted);font-size:.85rem;margin-top:18px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+  .tag{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .legend{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:28px 0}
+  .legend b{display:inline-block;min-width:112px}
+  .k{font-weight:700}
+  .k.c{color:var(--confirmed)} .k.r{color:var(--researcher)} .k.o{color:var(--observed)} .k.op{color:var(--opinion)}
+  main{padding:10px 0 60px}
+  section{padding:26px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:1.35rem;margin:0 0 12px;letter-spacing:-.01em}
+  h3{font-size:1.02rem;margin:22px 0 6px;color:#cdd4db}
+  p{margin:0 0 14px}
+  ul{margin:0 0 14px;padding-left:20px}
+  li{margin:4px 0}
+  .pill{font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px;vertical-align:middle;margin-right:6px;border:1px solid}
+  .pill.c{color:var(--confirmed);border-color:rgba(47,174,102,.4)}
+  .pill.r{color:var(--researcher);border-color:rgba(74,155,212,.4)}
+  .pill.o{color:var(--observed);border-color:rgba(201,162,39,.4)}
+  .pill.op{color:var(--opinion);border-color:rgba(176,106,214,.4)}
+  .note{background:var(--panel);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:14px 16px;color:#d4dae0;margin:18px 0}
+  code{background:#1c2127;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:.93rem}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .s{color:var(--muted);font-size:.9rem}
+  footer{padding:34px 0 60px;color:var(--muted);font-size:.86rem}
+  .toc{columns:2;column-gap:28px;font-size:.93rem;margin:6px 0 0}
+  .toc a{display:block;padding:3px 0;color:#cdd4db;text-decoration:none}
+  .toc a:hover{color:var(--accent)}
+  @media(max-width:560px){.toc{columns:1}header h1{font-size:1.7rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Umber Finch: Anthropic's Hidden Device Scan in Claude Desktop</h1>
+    <p class="sub">What it scanned, what Anthropic admitted, and what is still in the app — sourced, with every claim labelled.</p>
+    <div class="tags">
+      <span class="tag">Independent documentation</span>
+      <span class="tag">Not affiliated with Anthropic</span>
+      <span class="tag">Sources at the end</span>
+    </div>
+    <p class="updated">Last updated 29 December 2026</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="legend">
+    <div><span class="k c">CONFIRMED</span> — stated publicly by Anthropic.</div>
+    <div><span class="k r">RESEARCHER</span> — from independent reverse-engineering; not confirmed by Anthropic.</div>
+    <div><span class="k o">OBSERVED</span> — verified by read-only inspection of one affected Windows machine.</div>
+    <div><span class="k op">OPINION</span> — the author's view, marked as such.</div>
+  </div>
+
+  <nav class="note" aria-label="Contents">
+    <strong>Contents</strong>
+    <div class="toc">
+      <a href="#summary">1. Executive summary</a>
+      <a href="#timeline">2. Timeline</a>
+      <a href="#collect">3. What the scan could collect</a>
+      <a href="#how">4. How it worked</a>
+      <a href="#position">5. Anthropic's position</a>
+      <a href="#machine">6. Inspection of an affected machine</a>
+      <a href="#established">7. Established vs. unknown</a>
+      <a href="#why">8. Why it matters</a>
+      <a href="#do">9. What users can do</a>
+      <a href="#sources">10. Sources</a>
+    </div>
+  </nav>
+
+  <section id="summary">
+    <h2>1. Executive summary</h2>
+    <p>Claude Desktop shipped with a concealed, encrypted module that, when switched on from Anthropic's servers, inspected the user's computer — security software, disk encryption, hardware identifiers read from the device's security chip, virtual-machine and debugger detection, network configuration, and a short count of keyboard and mouse activity — and returned an encrypted report that only Anthropic could read. Users were not asked to consent, and researchers found no per-user setting to turn it off.</p>
+    <p>After the module was discovered and reported, Anthropic acknowledged it as a "test" aimed at account farms and resellers, said it did not read chats, and said the test had been turned off. Anthropic has not said how many users were scanned, what was collected per user, how long it keeps the data, or whether any account was actioned on the basis of it.</p>
+    <p>On the author's own machine, the encrypted payload is gone from the current version — but the client code that reports to the same endpoint is still present. Whether that path is active cannot be determined from outside; it is controlled by Anthropic's servers.</p>
+  </section>
+
+  <section id="timeline">
+    <h2>2. Timeline</h2>
+    <ul>
+      <li><span class="pill r">Researcher</span><b>2026-04</b> — Separate, earlier story: Claude Desktop for macOS placed browser "native-messaging" manifests for multiple browsers, including ones not installed. This is <em>not</em> Umber Finch; included only to keep the two apart.</li>
+      <li><span class="pill r">Researcher</span><b>2026-07</b> — Reporting that Anthropic removed a hidden tracker from Claude Code after criticism.</li>
+      <li><span class="pill r">Researcher</span><b>2026-12-25</b> — Independent developers ("LiteLoaderCC") document the Umber Finch device check in Claude Desktop for Windows, after a burst of network traffic ~30 seconds after sign-in.</li>
+      <li><span class="pill c">Confirmed</span><b>2026-12-27/28</b> — Anthropic's Addy Osmani acknowledges the test on X; news coverage follows.</li>
+      <li><span class="pill o">Observed</span><b>2026-12-28</b> — The current Windows build <code>20.3155.2</code> no longer contains the encrypted payload <code>umber-finch.bin</code>.</li>
+    </ul>
+  </section>
+
+  <section id="collect">
+    <h2>3. What the scan could collect <span class="pill r">Researcher</span></h2>
+    <p>The researchers' catalogue of what the module could query. This describes what the code <em>can</em> gather, not necessarily what Anthropic received for any one user.</p>
+    <h3>Security posture</h3>
+    <ul><li>Windows Defender real-time, tamper, and signature state</li><li>Secure Boot; BitLocker disk encryption; TPM (security chip) presence</li><li>Code-integrity policy; Windows licensing/activation; developer mode; third-party security products</li></ul>
+    <h3>Machine identity &amp; hardware</h3>
+    <ul><li>MachineGuid and other machine identifiers</li><li>CPU, GPU, disk, motherboard, BIOS details; firmware tables</li><li><strong>TPM endorsement and storage-root public keys read from the security chip</strong></li><li>Install date, product ID</li></ul>
+    <h3>Environment &amp; tamper detection</h3>
+    <ul><li>Virtual-machine detection (VMware, VirtualBox, QEMU, Parallels, Xen, AWS, GCE, Azure)</li><li>Debugger presence; injection/hook/sandbox tool signatures</li><li>Loaded process modules; process command line; administrator username; session/user info</li></ul>
+    <h3>Network</h3>
+    <ul><li>Whether the hosts file redirects Anthropic / Cloudflare / Sentry / Datadog / Statsig / Stripe domains</li><li>Network interfaces and IPs; listening TCP ports; DNS; RDP and SSH services; domain / Entra-ID join</li></ul>
+    <h3>Input activity</h3>
+    <ul><li>A <strong>count</strong> of keystrokes and mouse actions over ~5 seconds in Claude's window. Researchers found <strong>no evidence the specific keys typed were recorded</strong> — counts only.</li></ul>
+    <div class="note"><strong>Scale.</strong> An offline test ran about <strong>153 system queries</strong> and produced a report with about <strong>136 fields</strong>. One live capture showed the server requesting <strong>26 checks</strong>. The 136 figure is the ceiling of what the code can gather — not proof of what was transmitted for a real user.</div>
+  </section>
+
+  <section id="how">
+    <h2>4. How it worked <span class="pill r">Researcher</span></h2>
+    <ul>
+      <li>On sign-in to a consumer ("1p") account — gated by a remote switch and account conditions — the app called <code>POST /api/organizations/{org}/device_check_token</code>.</li>
+      <li>Anthropic's server returned a challenge, a list of checks, and a key ("grant").</li>
+      <li>The app decrypted and executed an encrypted WebAssembly payload, <code>resources/umber-finch.bin</code>, via a native addon, running the requested checks.</li>
+      <li>The app returned an <strong>encrypted</strong> report (ephemeral ECDH) that only Anthropic's server could read; the client cannot.</li>
+    </ul>
+  </section>
+
+  <section id="position">
+    <h2>5. Anthropic's position <span class="pill c">Confirmed</span></h2>
+    <p>Statements by Anthropic's Addy Osmani on X (Dec 2026), as quoted in coverage:</p>
+    <ul>
+      <li>It was "a test on some Claude Desktop accounts to help us catch account farms and people who resell access to Claude, which is against our policy."</li>
+      <li>"It didn't read your chats and we've turned off the test."</li>
+      <li>Anthropic may "share more about how it works if we decide to make this part of our abuse prevention."</li>
+    </ul>
+    <p><strong>What Anthropic has not said:</strong> how many accounts were scanned; whether any particular account was; exactly what was transmitted per user; retention; recipients; and whether any account was restricted or banned on the basis of it.</p>
+  </section>
+
+  <section id="machine">
+    <h2>6. Inspection of an affected machine <span class="pill o">Observed</span></h2>
+    <p>Read-only inspection of one Windows 10 machine that ran Claude Desktop. No files, registry keys, or settings were modified. A hash-stamped capture log is held privately and is not published here, to protect the owner's personal information.</p>
+    <ul>
+      <li><strong>Versions run on the machine:</strong> <code>19.39161.4</code>, <code>19.39161.7</code>, <code>19.56994.1</code>, <code>20.3155.1</code>, <code>20.3155.2</code>. Per the researchers, <code>19.39161.4</code> and <code>20.3155.1</code> carried <code>umber-finch.bin</code>.</li>
+      <li><strong>Encrypted payload:</strong> <code>umber-finch.bin</code> is <strong>not present</strong> in the current version <code>20.3155.2</code>.</li>
+      <li><strong>Reporting code still present in <code>20.3155.2</code>:</strong> the app file <code>ion-dist.asar</code> still contains a routine (<code>SendBrowserReport</code>) that POSTs to <code>.../device_check_token</code> on a <code>session_report</code> flag. The strings <code>device_check_token</code>, <code>afterSignInReport</code>, a hardware-key field (<code>d39</code>), and <code>MachineGuid</code> remain in the build.</li>
+      <li><strong>Active now?</strong> Cannot be determined from the client — the server controls it. The encrypted scan payload is gone; the reporting plumbing is not.</li>
+      <li><strong>Did a scan run here?</strong> The machine's Claude logs name no device check and hold no stored <code>umber-finch</code> value. That neither confirms nor rules out a scan — the module does not log its activity there.</li>
+    </ul>
+  </section>
+
+  <section id="established">
+    <h2>7. Established vs. unknown</h2>
+    <table>
+      <tr><th>Question</th><th>Status</th></tr>
+      <tr><td>A hidden device-inspection component existed in Claude Desktop</td><td><span class="k c">Confirmed</span></td></tr>
+      <tr><td>Its purpose was anti-fraud (account farms/resellers)</td><td><span class="k c">Confirmed</span></td></tr>
+      <tr><td>It did not read chat contents</td><td>Stated by Anthropic; not independently verifiable</td></tr>
+      <tr><td>The specific checks it can run; keystroke/mouse counting</td><td><span class="k r">Researcher</span></td></tr>
+      <tr><td>Which versions carried it</td><td><span class="k r">Researcher</span> + machine timeline</td></tr>
+      <tr><td>Whether any given user was scanned</td><td>Unknown — only Anthropic knows</td></tr>
+      <tr><td>What left any given machine, and when</td><td>Unknown — only Anthropic knows</td></tr>
+      <tr><td>Retention, sharing, account actions</td><td>Unknown — only Anthropic knows</td></tr>
+      <tr><td>Whether the reporting path is active now</td><td>Unknown — server-controlled</td></tr>
+    </table>
+  </section>
+
+  <section id="why">
+    <h2>8. Why it matters <span class="pill op">Opinion</span></h2>
+    <p>Running a remote, server-triggered inspection of someone's computer — including reading identifiers from their security chip and counting their keystrokes — without a clear, up-front opt-in is not ordinary telemetry, and calling it a "test" does not change what it did. Anti-fraud is a legitimate goal; doing it by silently scanning the machines of paying users, with no visible switch to decline, is the problem. "We turned it off" speaks to the future. It does not address consent, what was already taken, or what happened to it.</p>
+  </section>
+
+  <section id="do">
+    <h2>9. What users can do</h2>
+    <ul>
+      <li><strong>Keep the current version or later</strong> — the encrypted payload is absent as of <code>20.3155.2</code> (this does not resolve the reporting code that remains).</li>
+      <li><strong>Request your own records</strong> — ask Anthropic in writing whether your account/devices were scanned, what was collected and transmitted, the dates, recipients, retention, and demand deletion.</li>
+      <li><strong>Complain to regulators</strong> (free): the U.S. FTC and your state Attorney General / consumer-protection office.</li>
+      <li><strong>Do not wipe the app if you may pursue a claim</strong> — that can destroy evidence. Preserve it first.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>10. Sources</h2>
+    <ul>
+      <li>Decrypt — "Users Find 'Spyware' in Claude Desktop. Anthropic Calls It a Test" (2026-12-28)</li>
+      <li>GovInfoSecurity / ISMG — "Anthropic Faces Spyware Allegations Over Claude Desktop" (2026-12-28)</li>
+      <li>Investing.com (via Yahoo Finance CA) — "Anthropic pulls hidden scanner from Claude Desktop after critics call it 'spyware'" (2026-12-28)</li>
+      <li>LiteLoaderCC developers — device-check "umber-finch" analysis, GitHub (2026-12-25; in Chinese)</li>
+      <li>Malwarebytes — "Researcher claims Claude Desktop installs spyware on macOS" (2026-04; the separate browser-link story)</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Independent documentation and commentary. Not affiliated with or endorsed by Anthropic. "Claude" and "Anthropic" are used nominatively to identify the products and company discussed. Claims are labelled by source; follow the sources and judge for yourself.</p>
+</footer>
+</body>
+</html>
