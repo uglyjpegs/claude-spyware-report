@@ -134,12 +134,6 @@
   .code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);font:700 .78rem/1 var(--mono);color:var(--muted)}
   pre{margin:0;padding:16px;overflow-x:auto;font:13px/1.55 var(--mono);color:#e6ecf3}
 
-  /* Demand email builder */
-  .builder-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
-  .field label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-weight:600}
-  .field input{width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 11px;font:14px/1.2 var(--sans)}
-  .email-preview{background:#0d1014;border:1px solid var(--line);border-radius:10px;padding:16px;font:13.5px/1.6 var(--mono);color:#dde3eb;white-space:pre-wrap;margin:12px 0 14px}
-
   /* Table */
   .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:18px 0}
   table{width:100%;border-collapse:collapse;font-size:.92rem}
@@ -170,7 +164,6 @@
 
   @media(max-width:780px){
     .stats-grid{grid-template-columns:repeat(2,1fr)}
-    .builder-grid{grid-template-columns:1fr}
     .nav-links{display:none}
   }
 </style>
@@ -188,7 +181,7 @@
         <li><a href="#architecture">How It Worked</a></li>
         <li><a href="#audit">Machine Audit</a></li>
         <li><a href="#self-check">Check Your PC</a></li>
-        <li><a href="#action">Demand Action</a></li>
+        <li><a href="#faq">FAQ</a></li>
       </ul>
     </nav>
     <div class="share-mini">
@@ -477,35 +470,6 @@ if (Test-Path $asar) {
     <p class="src">Tip: If you plan to file a legal or regulatory complaint, preserve your logs and package hashes <strong>before</strong> uninstalling or resetting Claude Desktop.</p>
   </section>
 
-  <section id="action">
-    <h2>Take Action: Demand Disclosure, Deletion &amp; Accountability</h2>
-    <p class="narrow">Because the reports were one-way encrypted, only Anthropic knows whether your machine was scanned and what left it. Fill in your details below (everything stays 100% in your browser—nothing is sent to any server) to generate a direct demand email.</p>
-
-    <div class="builder-grid">
-      <div class="field">
-        <label for="uName">Your Name</label>
-        <input id="uName" type="text" placeholder="Jane Doe">
-      </div>
-      <div class="field">
-        <label for="uEmail">Claude Account Email</label>
-        <input id="uEmail" type="email" placeholder="you@example.com">
-      </div>
-      <div class="field">
-        <label for="uState">Your State / Region</label>
-        <input id="uState" type="text" placeholder="North Carolina">
-      </div>
-    </div>
-
-    <div class="email-preview" id="emailPreview" aria-live="polite"></div>
-
-    <div class="share-row">
-      <button type="button" class="btn btn-primary" id="copyEmailBtn">Copy Demand Email</button>
-      <a class="btn" id="mailtoBtn" href="#">Open in Email App</a>
-      <a class="btn" href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener noreferrer">File FTC Complaint</a>
-      <a class="btn" href="https://www.naag.org/find-my-ag/" target="_blank" rel="noopener noreferrer">Find Your State AG</a>
-    </div>
-  </section>
-
   <section id="faq" class="narrow">
     <h2>Common Questions</h2>
     <details>
@@ -614,46 +578,6 @@ if (Test-Path $asar) {
   });
   document.getElementById('closeLightbox').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-
-  // Demand Email Builder
-  const uName = document.getElementById('uName');
-  const uEmail = document.getElementById('uEmail');
-  const uState = document.getElementById('uState');
-  const preview = document.getElementById('emailPreview');
-  const mailtoBtn = document.getElementById('mailtoBtn');
-
-  function buildEmail() {
-    const name = uName.value.trim() || '[YOUR NAME]';
-    const email = uEmail.value.trim() || '[YOUR CLAUDE EMAIL]';
-    const state = uState.value.trim() || '[YOUR STATE]';
-    const subj = `Unauthorized Device Scan ("Umber Finch") — Demand for Disclosure, Deletion & Compensation (${name})`;
-    const body =
-`To: privacy@anthropic.com, legal@anthropic.com
-Subject: ${subj}
-
-Hello Anthropic Legal & Privacy Teams,
-
-I am a Claude Desktop for Windows user (${email}, located in ${state}). I ran versions of Claude Desktop that shipped with your hidden "Umber Finch" device-inspection module without my knowledge or consent.
-
-I am demanding three things in writing within 14 days:
-
-1. FULL DISCLOSURE: Confirm whether my account or device was scanned, the exact dates, and every data field collected or transmitted from my computer.
-2. COMPLETE DELETION: Permanently delete all device-scan data and derived records tied to my account or hardware, and confirm deletion in writing (while preserving audit records of the scan itself for any legal review).
-3. COMPENSATION: Running a concealed hardware and activity scanner on my personal computer without consent is unacceptable. Tell me what compensation Anthropic is offering to resolve this matter directly before I escalate to counsel, the FTC, and my State Attorney General.
-
-Regards,
-${name}
-${email}`;
-    preview.textContent = body;
-    const mailBody = body.split('\n\n').slice(1).join('\n\n');
-    mailtoBtn.href = `mailto:privacy@anthropic.com,legal@anthropic.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(mailBody)}`;
-  }
-  [uName, uEmail, uState].forEach(el => el.addEventListener('input', buildEmail));
-  buildEmail();
-
-  document.getElementById('copyEmailBtn').addEventListener('click', () => {
-    copyText(preview.textContent, 'Demand email copied');
-  });
 })();
 </script>
 </body>
