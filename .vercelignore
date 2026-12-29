@@ -1,0 +1,7 @@
+.git
+.gitignore
+node_modules
+private
+docs/demand-letter.md
+docs/evidence-log.txt
+*.local
