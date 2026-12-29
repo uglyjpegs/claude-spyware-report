@@ -3,143 +3,658 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anthropic Shipped Hidden Software That Scanned Users' Computers</title>
-<meta name="description" content="Anthropic's Claude Desktop shipped with a hidden, encrypted module that scanned users' computers without consent and sent the results back to Anthropic. The facts, documented.">
+<title>Umber Finch — Anthropic Shipped Hidden Software That Scanned Users' Computers</title>
+<meta name="description" content="Anthropic's Claude Desktop shipped with a hidden, encrypted module ('Umber Finch') that scanned users' computers without consent—reading TPM security-chip keys, counting keystrokes, and mapping networks. Interactive report, diagrams, and self-check tool.">
 <meta name="robots" content="index,follow">
-<meta property="og:title" content="Anthropic Shipped Hidden Software That Scanned Users' Computers">
-<meta property="og:description" content="Claude Desktop secretly scanned users' machines — security chip keys, keystroke counts, network setup — and sent an encrypted report only Anthropic could read. No consent. No opt-out.">
+<link rel="canonical" href="https://claude-spyware-report.vercel.app/">
+
+<!-- Open Graph / Social Share Card -->
 <meta property="og:type" content="article">
+<meta property="og:url" content="https://claude-spyware-report.vercel.app/">
+<meta property="og:title" content="Anthropic Shipped Hidden Software That Scanned Users' Computers">
+<meta property="og:description" content="Claude Desktop secretly inspected users' Windows machines—TPM security-chip keys, keystroke counts, antivirus state, open ports—and sent encrypted reports only Anthropic could read. Zero consent.">
+<meta property="og:image" content="https://claude-spyware-report.vercel.app/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Investigative report card: Umber Finch — Anthropic shipped hidden software that scanned users' computers (~153 system queries, ~136 report fields, 0 consent prompts).">
+
+<!-- Twitter / X Large Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Anthropic Shipped Hidden Software That Scanned Users' Computers">
+<meta name="twitter:description" content="Interactive breakdown of Claude Desktop's hidden 'Umber Finch' scanner: 153 checks, TPM keys, keystroke counts, zero consent, and what still ships in build 20.3155.2.">
+<meta name="twitter:image" content="https://claude-spyware-report.vercel.app/assets/og-image.png">
+
 <style>
-  :root{--bg:#0a0b0d;--panel:#14171c;--ink:#f0f2f4;--muted:#8d97a2;--line:#23282f;--red:#ff4d4d;--amber:#e0b341}
+  :root{
+    --bg:#0a0b0d;
+    --panel:#13161b;
+    --panel-2:#191d24;
+    --ink:#f1f3f6;
+    --muted:#919ba8;
+    --line:#242a33;
+    --red:#ff4d4d;
+    --red-dim:rgba(255,77,77,.14);
+    --amber:#e0b341;
+    --amber-dim:rgba(224,179,65,.14);
+    --green:#44cc88;
+    --green-dim:rgba(68,204,136,.14);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-  a{color:#ff7a5c}
-  .wrap{max-width:780px;margin:0 auto;padding:0 20px}
-  header{border-bottom:1px solid var(--line);padding:64px 0 40px;background:radial-gradient(1100px 320px at 50% -30%,rgba(255,77,77,.14),transparent)}
-  .kicker{color:var(--red);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;margin:0 0 14px}
-  header h1{font-size:2.4rem;line-height:1.1;margin:0 0 16px;letter-spacing:-.015em}
-  header .lede{color:#d6dbe0;font-size:1.18rem;margin:0}
-  header .updated{color:var(--muted);font-size:.85rem;margin-top:22px}
-  main{padding:8px 0 50px}
-  section{padding:30px 0;border-bottom:1px solid var(--line)}
-  h2{font-size:1.4rem;margin:0 0 14px;letter-spacing:-.01em}
-  h3{font-size:1rem;margin:20px 0 4px;color:#eef1f4}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.68 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:#ff7a5c;text-underline-offset:3px}
+  a:hover{color:#ff9b85}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+  .skip-link{position:absolute;left:-9999px;top:0;background:var(--red);color:#fff;padding:10px 16px;font-weight:700;z-index:100}
+  .skip-link:focus{left:12px;top:12px;border-radius:6px}
+
+  .progress-bar{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--red),var(--amber));z-index:60}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(10,11,13,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:980px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .brand{font:700 13px/1 var(--mono);letter-spacing:.08em;color:var(--red);text-decoration:none;text-transform:uppercase}
+  .nav-links{display:flex;gap:16px;list-style:none;margin:0;padding:0;font-size:.86rem}
+  .nav-links a{color:var(--muted);text-decoration:none}
+  .nav-links a:hover{color:var(--ink)}
+  .share-mini{display:flex;gap:8px;align-items:center}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 12px;font:600 .83rem/1 var(--sans);cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s}
+  .btn:hover{border-color:#3d4654;background:#20252e;color:#fff}
+  .btn-primary{background:var(--red);border-color:var(--red);color:#fff}
+  .btn-primary:hover{background:#e63e3e;border-color:#e63e3e;color:#fff}
+  .btn-sm{padding:6px 10px;font-size:.78rem}
+
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  .narrow{max-width:780px}
+
+  header.hero{border-bottom:1px solid var(--line);padding:56px 0 42px;background:radial-gradient(1200px 380px at 50% -20%,rgba(255,77,77,.16),transparent)}
+  .kicker{display:inline-block;background:var(--red-dim);border:1px solid rgba(255,77,77,.45);color:var(--red);font:700 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:6px;margin:0 0 18px}
+  header.hero h1{font-size:clamp(2rem,4.6vw,3.05rem);line-height:1.08;margin:0 0 18px;letter-spacing:-.02em;max-width:860px}
+  header.hero .lede{color:#d6dbe2;font-size:1.15rem;margin:0 0 24px;max-width:760px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;color:var(--muted);font-size:.86rem;margin-bottom:28px}
+  .share-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .stat-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .stat-val{font:700 1.65rem/1.1 var(--mono);margin:0 0 6px}
+  .stat-val.red{color:var(--red)}
+  .stat-val.amber{color:var(--amber)}
+  .stat-lbl{font:700 .72rem/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0}
+  .stat-sub{font-size:.82rem;color:#b8c0cb;margin:6px 0 0}
+
+  main{padding:8px 0 60px}
+  section{padding:38px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:1.55rem;margin:0 0 14px;letter-spacing:-.015em}
+  h3{font-size:1.05rem;margin:20px 0 6px;color:#eef1f4}
   p{margin:0 0 15px}
-  ul{margin:0 0 15px;padding-left:20px}
-  li{margin:6px 0}
+  ul,ol{margin:0 0 16px;padding-left:22px}
+  li{margin:7px 0}
   strong{color:#fff}
-  .lead{font-size:1.08rem}
-  code{background:#1b2027;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .callout{background:var(--panel);border-left:3px solid var(--red);border-radius:0 10px 10px 0;padding:16px 18px;margin:20px 0;color:#e6eaee}
-  .admit{background:var(--panel);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:16px 18px;margin:20px 0}
-  blockquote{margin:0;color:#dfe4e9;font-style:italic}
-  .wont li{margin:8px 0}
-  footer{padding:36px 0 64px;color:var(--muted);font-size:.85rem}
+  code{background:#1b2027;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:13px/1.4 var(--mono);color:#ffd27d}
+
+  .callout{background:var(--panel);border-left:3px solid var(--red);border-radius:0 10px 10px 0;padding:18px 20px;margin:22px 0;color:#e6eaee}
+  .admit{background:var(--panel);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:18px 20px;margin:22px 0}
+  blockquote{margin:8px 0 0;color:#eef1f4;font-style:italic;font-size:1.06rem}
+
+  /* Badges */
+  .tag{display:inline-block;font:700 .68rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:4px 7px;border-radius:5px;vertical-align:middle}
+  .tag-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,77,77,.35)}
+  .tag-amber{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(224,179,65,.35)}
+  .tag-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(68,204,136,.35)}
+
+  /* Figures */
+  figure.report-fig{margin:26px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  figure.report-fig img{display:block;width:100%;height:auto;cursor:zoom-in}
+  figcaption{padding:14px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font-size:.86rem;color:var(--muted)}
+  .fig-actions{display:flex;gap:8px;flex-shrink:0}
+
+  /* Interactive Explorer */
+  .explorer-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 16px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px}
+  .tab-btn{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font:600 .84rem/1 var(--sans);cursor:pointer;transition:all .15s}
+  .tab-btn:hover{color:var(--ink);border-color:#3a4351}
+  .tab-btn[aria-selected="true"]{background:var(--red-dim);color:#fff;border-color:var(--red)}
+  .filter-input{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:14px/1.2 var(--sans);min-width:230px}
+  .filter-input::placeholder{color:var(--muted)}
+  .checks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+  .check-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 16px;transition:border-color .15s}
+  .check-card:hover{border-color:#3a4351}
+  .check-card[hidden]{display:none}
+  .check-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+  .check-title{font-weight:700;color:#fff;font-size:.96rem;margin:0}
+  .check-desc{font-size:.88rem;color:#c2cad4;margin:0 0 10px}
+  .check-meta{font:12px/1.4 var(--mono);color:var(--muted)}
+
+  /* Self-check box */
+  .code-box{background:#0d1014;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+  .code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);font:700 .78rem/1 var(--mono);color:var(--muted)}
+  pre{margin:0;padding:16px;overflow-x:auto;font:13px/1.55 var(--mono);color:#e6ecf3}
+
+  /* Demand email builder */
+  .builder-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+  .field label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-weight:600}
+  .field input{width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 11px;font:14px/1.2 var(--sans)}
+  .email-preview{background:#0d1014;border:1px solid var(--line);border-radius:10px;padding:16px;font:13.5px/1.6 var(--mono);color:#dde3eb;white-space:pre-wrap;margin:12px 0 14px}
+
+  /* Table */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:18px 0}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  caption{text-align:left;padding:12px 16px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line);font-size:.84rem;text-transform:uppercase;letter-spacing:.05em}
+  th,td{padding:12px 16px;text-align:left;border-bottom:1px solid #1e232b;vertical-align:top}
+  th{color:var(--muted);font:700 .76rem/1.2 var(--mono);text-transform:uppercase;letter-spacing:.05em;background:var(--panel-2)}
+  tr:last-child td{border-bottom:0}
+
+  /* Native details FAQ */
+  details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+  summary{cursor:pointer;font-weight:700;color:#fff;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font:700 1.2rem/1 var(--mono);color:var(--red)}
+  details[open] summary::after{content:"−"}
+  details p{margin:12px 0 0;color:#cfd6df}
+
+  /* Lightbox dialog */
+  dialog.lightbox{background:rgba(10,11,13,.96);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:min(95vw,1360px);color:var(--ink)}
+  dialog.lightbox::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(4px)}
+  dialog.lightbox img{display:block;max-width:100%;max-height:80vh;height:auto;margin:0 auto;border-radius:6px}
+  .lightbox-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+
+  .wont li{margin:9px 0}
   .src{color:var(--muted);font-size:.9rem}
-  @media(max-width:560px){header h1{font-size:1.85rem}header .lede{font-size:1.05rem}}
+  footer{padding:36px 0 64px;color:var(--muted);font-size:.86rem}
+  .toast{position:fixed;bottom:20px;right:20px;background:#1e242d;color:#fff;border:1px solid var(--green);border-radius:8px;padding:10px 16px;font:600 .86rem/1 var(--sans);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
+  .toast.show{opacity:1;transform:translateY(0)}
+
+  @media(max-width:780px){
+    .stats-grid{grid-template-columns:repeat(2,1fr)}
+    .builder-grid{grid-template-columns:1fr}
+    .nav-links{display:none}
+  }
 </style>
 </head>
 <body>
-<header>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">Umber Finch Report</a>
+    <nav aria-label="Section navigation">
+      <ul class="nav-links">
+        <li><a href="#explorer">What It Scanned</a></li>
+        <li><a href="#architecture">How It Worked</a></li>
+        <li><a href="#audit">Machine Audit</a></li>
+        <li><a href="#self-check">Check Your PC</a></li>
+        <li><a href="#action">Demand Action</a></li>
+      </ul>
+    </nav>
+    <div class="share-mini">
+      <button type="button" class="btn btn-sm" id="copyLinkTop">Copy Link</button>
+      <a class="btn btn-primary btn-sm" id="shareXTop" target="_blank" rel="noopener noreferrer" href="https://x.com/intent/tweet?text=Anthropic%20shipped%20a%20hidden%2C%20encrypted%20scanner%20(%22Umber%20Finch%22)%20inside%20Claude%20Desktop%E2%80%94reading%20TPM%20security-chip%20keys%2C%20counting%20keystrokes%2C%20and%20mapping%20networks%20with%20zero%20consent.%20Full%20breakdown%20%2B%20self-check%3A&url=https%3A%2F%2Fclaude-spyware-report.vercel.app%2F">Share on X</a>
+    </div>
+  </div>
+</div>
+
+<header class="hero" id="top">
   <div class="wrap">
-    <p class="kicker">Documented · Admitted by Anthropic</p>
+    <p class="kicker">Documented · Admitted by Anthropic · Dec 2026</p>
     <h1>Anthropic shipped hidden software that scanned users' computers.</h1>
-    <p class="lede">Claude Desktop secretly inspected the machines of people who installed it — reading hardware keys from the security chip, counting their keystrokes, mapping their network — and sent an encrypted report back to Anthropic that only Anthropic can read. Nobody was asked. There was no way to say no.</p>
-    <p class="updated">Updated 29 December 2026</p>
+    <p class="lede">Claude Desktop secretly inspected the Windows machines of people who installed it—pulling public keys from the hardware security chip, counting keystrokes, checking antivirus status, and mapping local networks—then shipped back an encrypted report only Anthropic can read. Nobody was asked. There was no opt-out.</p>
+    <div class="meta-row">
+      <span>Updated: <strong>29 December 2026</strong></span>
+      <span>Target: <strong>Claude Desktop (Windows)</strong></span>
+      <span>Source code &amp; teardown: <a href="https://github.com/uglyjpegs/claude-spyware-report" target="_blank" rel="noopener noreferrer">GitHub Repository</a></span>
+    </div>
+    <div class="share-row">
+      <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="https://x.com/intent/tweet?text=Anthropic%20shipped%20a%20hidden%2C%20encrypted%20scanner%20(%22Umber%20Finch%22)%20inside%20Claude%20Desktop%E2%80%94reading%20TPM%20security-chip%20keys%2C%20counting%20keystrokes%2C%20and%20mapping%20networks%20with%20zero%20consent.%20Full%20breakdown%20%2B%20self-check%3A&url=https%3A%2F%2Fclaude-spyware-report.vercel.app%2F">Post on X</a>
+      <a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.reddit.com/submit?url=https%3A%2F%2Fclaude-spyware-report.vercel.app%2F&title=Anthropic%20Shipped%20Hidden%20Software%20(%22Umber%20Finch%22)%20in%20Claude%20Desktop%20That%20Scanned%20Users%27%20Computers">Share on Reddit</a>
+      <button type="button" class="btn" id="copyLinkHero">Copy Report URL</button>
+      <a class="btn" href="#self-check">Check Your Own PC →</a>
+    </div>
+
+    <div class="stats-grid" aria-label="Key findings at a glance">
+      <div class="stat-card">
+        <p class="stat-val red">~153</p>
+        <p class="stat-lbl">System Queries</p>
+        <p class="stat-sub">Offline teardown ceiling; 26 requested in one live capture.</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-val amber">~136</p>
+        <p class="stat-lbl">Report Fields</p>
+        <p class="stat-sub">Encrypted via ephemeral ECDH so only Anthropic can read it.</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-val red">0</p>
+        <p class="stat-lbl">Consent Prompts</p>
+        <p class="stat-sub">No disclosure dialog and no user setting to turn it off.</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-val amber">Active Code</p>
+        <p class="stat-lbl">Still in 20.3155.2</p>
+        <p class="stat-sub">Payload removed; <code>device_check_token</code> plumbing remains.</p>
+      </div>
+    </div>
   </div>
 </header>
 
-<main class="wrap">
-  <section>
+<main id="main-content" class="wrap" tabindex="-1">
+  <section id="summary" class="narrow">
     <h2>What Anthropic did</h2>
-    <p class="lead">Anthropic built a concealed, encrypted module into Claude Desktop — code name <strong>"Umber Finch."</strong> When Anthropic's servers decided to trigger it, the app silently ran a battery of checks against the user's own computer and shipped the results back, encrypted so that only Anthropic could read them.</p>
-    <p>There was no notice. No consent screen. No setting to turn it off. Users paying for a chat app were, without knowing it, running a remote inspection tool for the company on their own hardware.</p>
-    <div class="callout">This is not telemetry. Telemetry is a crash report. This read identifiers out of the computer's security chip, counted the user's keystrokes and mouse movements, checked whether their antivirus was watching, and probed their network — then hid the result behind encryption only the vendor holds the key to.</div>
+    <p>Anthropic built a concealed, encrypted module into Claude Desktop—code name <strong>"Umber Finch."</strong> When Anthropic's servers decided to trigger it, the app silently ran a battery of host checks against the user's own computer and shipped the results back, encrypted so only Anthropic could read them.</p>
+    <p>There was no notice. No consent screen. No setting to turn it off. Paying users who installed a chat app were, without knowing it, running a remote inspection tool for the vendor on their own hardware.</p>
+    <div class="callout">This is not crash telemetry. This read permanent identifiers out of the computer's hardware security chip (TPM), counted keystrokes and mouse movements, checked whether antivirus and tamper protection were active, and probed local network ports—then locked the output behind encryption only Anthropic holds the key to.</div>
   </section>
 
-  <section>
-    <h2>What it took from the machine</h2>
-    <p>When triggered, the module ran roughly <strong>150 checks</strong> on the computer and assembled a report of about <strong>136 fields</strong>. Among them:</p>
-    <h3>It read the hardware</h3>
-    <ul>
-      <li><strong>Public keys pulled directly from the computer's security chip (TPM)</strong> — endorsement and storage-root keys that uniquely identify the physical machine.</li>
-      <li>MachineGuid and other permanent machine identifiers, CPU, GPU, disk, motherboard, BIOS and firmware details, install date and product ID.</li>
-    </ul>
-    <h3>It watched the user</h3>
-    <ul>
-      <li><strong>Counted keystrokes and mouse activity</strong> over a timed window while the app was in use.</li>
-      <li>Read the administrator username and session information.</li>
-    </ul>
-    <h3>It inspected security and tooling</h3>
-    <ul>
-      <li>Whether Windows Defender's real-time protection was on, whether tamper protection and signatures were active, Secure Boot, BitLocker disk encryption, TPM presence, code-integrity policy, Windows licensing and developer mode.</li>
-      <li>Whether the machine was a virtual machine, whether a debugger was attached, and signatures of injection, hooking and sandbox tools — the same checks malware uses to tell whether it is being watched.</li>
-    </ul>
-    <h3>It mapped the network</h3>
-    <ul>
-      <li>Network interfaces and IP addresses, open listening ports, DNS, RDP and SSH services, domain join, and whether the hosts file redirected Anthropic, Cloudflare, Stripe and other domains.</li>
-    </ul>
-    <p class="src">These findings come from independent developers who pulled apart the Claude Desktop binary and decrypted the module. Anthropic has not disputed a single technical detail. Anthropic claims the keystroke data was a count, not a recording of what was typed — a claim no outsider can verify, because the report is encrypted to Anthropic alone.</p>
-  </section>
+  <section id="explorer">
+    <h2>Interactive Explorer: What Umber Finch Could Pull From Your PC</h2>
+    <p class="narrow">Filter by category or search specific indicators below. These findings come from independent developers (LiteLoaderCC) who unpacked the Claude Desktop binary and decrypted the module. Anthropic has not disputed a single technical detail.</p>
 
-  <section>
-    <h2>How it got onto the computer</h2>
-    <ul>
-      <li>It shipped <strong>inside Claude Desktop itself</strong>, as an encrypted file (<code>umber-finch.bin</code>) with no key — dormant until Anthropic's server chose to unlock and run it.</li>
-      <li>On sign-in, the app called <code>POST /api/organizations/{org}/device_check_token</code>. Anthropic's server sent back the list of checks to run and the key to unlock the scanner.</li>
-      <li>The app ran the checks and returned an encrypted report. The user saw nothing.</li>
-    </ul>
-    <p>Anthropic chose, from its own servers, which machines to scan and what to scan for. The user had no part in it and no visibility into it.</p>
-  </section>
-
-  <section>
-    <h2>Anthropic admitted it</h2>
-    <div class="admit">
-      <p>After researchers exposed the module, an Anthropic staff member confirmed it publicly. In Anthropic's own words:</p>
-      <blockquote>"This was a test on some Claude Desktop accounts to help us catch account farms and people who resell access to Claude… It didn't read your chats and we've turned off the test."</blockquote>
+    <div class="explorer-controls">
+      <div class="tabs" role="tablist" aria-label="Scan categories">
+        <button type="button" class="tab-btn" role="tab" aria-selected="true" data-cat="all">All Categories (12)</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cat="hardware">Hardware &amp; TPM</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cat="input">Input &amp; User</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cat="security">Security &amp; Anti-Tamper</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cat="network">Network &amp; Hosts</button>
+      </div>
+      <label>
+        <span class="skip-link">Filter checks</span>
+        <input type="search" id="checkSearch" class="filter-input" placeholder="Filter checks (e.g. TPM, keystroke, hosts)..." aria-label="Filter scan checks">
+      </label>
     </div>
-    <p>So Anthropic does not deny building it, shipping it, or running it against users' computers. Its defense is that it was a "test" and that it was aimed at rule-breakers. It scanned the machines of ordinary paying users to look for a few, told none of them, and gave them no way to refuse.</p>
+
+    <div class="checks-grid" id="checksGrid">
+      <article class="check-card" data-cat="hardware">
+        <div class="check-top">
+          <h3 class="check-title">TPM Security Chip Keys</h3>
+          <span class="tag tag-red">Hardware</span>
+        </div>
+        <p class="check-desc">Extracted endorsement and storage-root public keys directly from the machine's Trusted Platform Module—cryptographic IDs tied to the physical hardware.</p>
+        <div class="check-meta">Marker: <code>d39</code> · Still referenced in 20.3155.2</div>
+      </article>
+
+      <article class="check-card" data-cat="hardware">
+        <div class="check-top">
+          <h3 class="check-title">Permanent Machine Identifiers</h3>
+          <span class="tag tag-red">Hardware</span>
+        </div>
+        <p class="check-desc">Read Windows <code>MachineGuid</code>, install date, product ID, and hardware serial/identifier values used to fingerprint a device across reinstalls.</p>
+        <div class="check-meta">Marker: <code>MachineGuid</code> · Still referenced in app.asar</div>
+      </article>
+
+      <article class="check-card" data-cat="hardware">
+        <div class="check-top">
+          <h3 class="check-title">CPU, GPU, Disk &amp; BIOS Inventory</h3>
+          <span class="tag tag-amber">Hardware</span>
+        </div>
+        <p class="check-desc">Enumerated CPU, GPU, storage drives, motherboard, BIOS, and firmware tables to build a full hardware profile of the host.</p>
+        <div class="check-meta">Source: LiteLoaderCC teardown (Dec 2026)</div>
+      </article>
+
+      <article class="check-card" data-cat="input">
+        <div class="check-top">
+          <h3 class="check-title">Keystroke &amp; Mouse Counting</h3>
+          <span class="tag tag-red">Input</span>
+        </div>
+        <p class="check-desc">Counted keyboard and mouse activity over an ~5-second window while the app ran. Researchers saw counts only, not typed text—but outsiders cannot verify live payloads due to one-way encryption.</p>
+        <div class="check-meta">Window: ~5 seconds · Encrypted to Anthropic only</div>
+      </article>
+
+      <article class="check-card" data-cat="input">
+        <div class="check-top">
+          <h3 class="check-title">Admin Username &amp; Session Info</h3>
+          <span class="tag tag-amber">User</span>
+        </div>
+        <p class="check-desc">Read the Windows administrator username, active session metadata, and account context on the machine.</p>
+        <div class="check-meta">Source: LiteLoaderCC teardown (Dec 2026)</div>
+      </article>
+
+      <article class="check-card" data-cat="security">
+        <div class="check-top">
+          <h3 class="check-title">Windows Defender &amp; Antivirus State</h3>
+          <span class="tag tag-red">Security</span>
+        </div>
+        <p class="check-desc">Checked whether Windows Defender real-time protection, tamper protection, and signatures were active, plus presence of third-party security products.</p>
+        <div class="check-meta">Probes host security posture</div>
+      </article>
+
+      <article class="check-card" data-cat="security">
+        <div class="check-top">
+          <h3 class="check-title">BitLocker, Secure Boot &amp; Code Integrity</h3>
+          <span class="tag tag-amber">Security</span>
+        </div>
+        <p class="check-desc">Inspected disk encryption (BitLocker), Secure Boot status, TPM presence, code-integrity policy, Windows activation, and developer mode.</p>
+        <div class="check-meta">Probes OS hardening &amp; encryption</div>
+      </article>
+
+      <article class="check-card" data-cat="security">
+        <div class="check-top">
+          <h3 class="check-title">VM &amp; Cloud Hypervisor Detection</h3>
+          <span class="tag tag-amber">Anti-Tamper</span>
+        </div>
+        <p class="check-desc">Tested for VMware, VirtualBox, QEMU, Parallels, Xen, AWS, GCE, and Azure virtualization signatures.</p>
+        <div class="check-meta">Classic anti-analysis environment check</div>
+      </article>
+
+      <article class="check-card" data-cat="security">
+        <div class="check-top">
+          <h3 class="check-title">Debugger, Hooking &amp; Process Modules</h3>
+          <span class="tag tag-red">Anti-Tamper</span>
+        </div>
+        <p class="check-desc">Looked for attached debuggers, injection/hook/sandbox signatures, loaded process modules, and process command lines—techniques typically used to detect analysis.</p>
+        <div class="check-meta">Anti-debugging &amp; module enumeration</div>
+      </article>
+
+      <article class="check-card" data-cat="network">
+        <div class="check-top">
+          <h3 class="check-title">Listening Ports &amp; Remote Services</h3>
+          <span class="tag tag-red">Network</span>
+        </div>
+        <p class="check-desc">Enumerated locally listening TCP ports, RDP and SSH services, and network interface/IP address layouts.</p>
+        <div class="check-meta">Maps local network attack surface</div>
+      </article>
+
+      <article class="check-card" data-cat="network">
+        <div class="check-top">
+          <h3 class="check-title">Hosts File Inspection</h3>
+          <span class="tag tag-amber">Network</span>
+        </div>
+        <p class="check-desc">Checked whether the Windows <code>hosts</code> file redirected Anthropic, Cloudflare, Sentry, Datadog, Statsig, or Stripe domains.</p>
+        <div class="check-meta">Checks local DNS overrides</div>
+      </article>
+
+      <article class="check-card" data-cat="network">
+        <div class="check-top">
+          <h3 class="check-title">DNS &amp; Domain / Entra-ID Join</h3>
+          <span class="tag tag-amber">Network</span>
+        </div>
+        <p class="check-desc">Collected DNS configuration and whether the PC was joined to a corporate Active Directory domain or Microsoft Entra ID.</p>
+        <div class="check-meta">Identifies personal vs. enterprise machines</div>
+      </article>
+    </div>
   </section>
 
-  <section>
-    <h2>What Anthropic still won't tell you</h2>
-    <ul class="wont">
-      <li><strong>How many people it scanned</strong>, or whose machines.</li>
-      <li><strong>What it actually took from each computer</strong>, and on which dates.</li>
-      <li><strong>Where that data went</strong>, who inside or outside the company received it, and how long they keep it.</li>
-      <li><strong>Whether anyone was banned or restricted</strong> on the strength of a scan they never agreed to.</li>
-      <li><strong>Whether it's truly gone.</strong> "We turned off the test" is not "we deleted the code and the data."</li>
-    </ul>
+  <section id="architecture">
+    <h2>How It Got Onto the Computer &amp; Executed</h2>
+    <p class="narrow">The scanner did not download an obvious separate installer. It shipped dormant inside Claude Desktop itself as an encrypted WebAssembly binary (<code>umber-finch.bin</code>), unlocked remotely only when Anthropic's servers chose to trigger a machine.</p>
+
+    <figure class="report-fig">
+      <img src="assets/fig1-architecture.png" width="1400" height="760" alt="Figure 1: Four-step execution architecture showing Claude Desktop calling POST /api/organizations/{org}/device_check_token after sign-in, receiving a server grant and check list, decrypting umber-finch.bin to inspect the Windows machine, and returning an ephemeral ECDH encrypted report only Anthropic can read." data-lightbox>
+      <figcaption>
+        <span><strong>Figure 1.</strong> Server-gated execution flow of Umber Finch inside Claude Desktop for Windows. Click image to zoom.</span>
+        <span class="fig-actions">
+          <a class="btn btn-sm" href="assets/fig1-architecture.png" download="umber-finch-architecture.png">Download PNG</a>
+        </span>
+      </figcaption>
+    </figure>
+
+    <div class="narrow">
+      <div class="admit">
+        <p><strong>Anthropic admitted it publicly</strong> after independent researchers exposed the module:</p>
+        <blockquote>"This was a test on some Claude Desktop accounts to help us catch account farms and people who resell access to Claude… It didn't read your chats and we've turned off the test."</blockquote>
+      </div>
+      <p>Anthropic does not deny building it, shipping it, or running it on users' machines. Its defense is that it was a "test" aimed at rule-breakers. To look for a few, it silently scanned paying users' personal computers with zero notice and zero opt-out.</p>
+    </div>
   </section>
 
-  <section>
-    <h2>Verified on an affected machine</h2>
-    <p>This was confirmed directly on a Windows computer that ran Claude Desktop:</p>
-    <ul>
-      <li>The machine ran versions that carried the scanner, including <code>19.39161.4</code> and <code>20.3155.1</code>.</li>
-      <li>In the current version (<code>20.3155.2</code>), the encrypted scanner file is gone — <strong>but the code that calls the scan endpoint (<code>device_check_token</code>), the sign-in reporting routine, and the hardware-key field are all still in the app.</strong> Whether it fires is a switch on Anthropic's servers, not something the user controls.</li>
-    </ul>
-    <p>Removing the payload does not remove the plumbing. The machinery to do this again is still shipping.</p>
+  <section id="audit">
+    <h2>Direct Machine Audit: What Was Removed vs. What Remains</h2>
+    <p class="narrow">Read-only forensic inspection of an affected Windows 10 desktop confirmed that the machine ran builds carrying the scanner (<code>19.39161.4</code> and <code>20.3155.1</code>). On December 28, build <code>20.3155.2</code> removed <code>umber-finch.bin</code>—<strong>but left the reporting plumbing intact inside the signed app package.</strong></p>
+
+    <figure class="report-fig">
+      <img src="assets/fig2-version-audit.png" width="1400" height="720" alt="Figure 2: Forensic build audit matrix comparing Claude Desktop 19.39161.4 and 20.3155.1 against current build 20.3155.2. Shows umber-finch.bin removed, while POST device_check_token, SendBrowserReport, afterSignInReport, d39 hardware-key field, and MachineGuid remain present and server-controlled, with user opt-out absent." data-lightbox>
+      <figcaption>
+        <span><strong>Figure 2.</strong> Direct read-only audit of Windows AppXDeployment history and signed ASAR packages (2026-12-29). Click image to zoom.</span>
+        <span class="fig-actions">
+          <a class="btn btn-sm" href="assets/fig2-version-audit.png" download="umber-finch-build-audit.png">Download PNG</a>
+        </span>
+      </figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <caption>What is established vs. what Anthropic still refuses to answer</caption>
+        <thead>
+          <tr>
+            <th scope="col">Question</th>
+            <th scope="col">Status</th>
+            <th scope="col">Evidence Basis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Hidden device-inspection module shipped inside Claude Desktop</td>
+            <td><span class="tag tag-red">Confirmed</span></td>
+            <td>Admitted publicly by Anthropic staff on X (Dec 27–28, 2026)</td>
+          </tr>
+          <tr>
+            <td>Capable of ~153 host queries (TPM keys, keystroke counts, Defender, ports)</td>
+            <td><span class="tag tag-amber">Undisputed</span></td>
+            <td>LiteLoaderCC binary teardown; not disputed by Anthropic</td>
+          </tr>
+          <tr>
+            <td>Reporting code (<code>device_check_token</code> / <code>SendBrowserReport</code>) still ships in <code>20.3155.2</code></td>
+            <td><span class="tag tag-red">Observed</span></td>
+            <td>Direct read-only ASAR inspection &amp; SHA-256 hash capture</td>
+          </tr>
+          <tr>
+            <td>How many users were scanned, and whose machines</td>
+            <td><span class="tag tag-amber">Undisclosed</span></td>
+            <td>Anthropic has not published counts or notified affected users</td>
+          </tr>
+          <tr>
+            <td>What data left any specific user's PC, retention period, &amp; third-party sharing</td>
+            <td><span class="tag tag-amber">Undisclosed</span></td>
+            <td>Reports were one-way encrypted; only Anthropic holds the records</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
-  <section>
-    <h2>If you run Claude Desktop</h2>
-    <ul>
-      <li><strong>Demand your records.</strong> Ask Anthropic in writing whether your machine was scanned, exactly what was collected and sent, the dates, who received it, how long it's kept, and demand deletion.</li>
-      <li><strong>File a complaint</strong> — it's free: the U.S. FTC and your state Attorney General / consumer-protection office.</li>
-      <li><strong>Preserve first.</strong> If you may pursue a claim, don't wipe the app before capturing the evidence.</li>
-    </ul>
+  <section id="self-check">
+    <h2>Check Your Own Windows PC (Read-Only)</h2>
+    <p class="narrow">Want to see which Claude Desktop versions ran on your Windows machine and whether <code>umber-finch.bin</code> or <code>device_check_token</code> is inside your installed copy? Run this read-only PowerShell check—it changes nothing on your system.</p>
+
+    <div class="code-box">
+      <div class="code-head">
+        <span>PowerShell (Read-Only Audit)</span>
+        <button type="button" class="btn btn-sm" id="copyPsBtn">Copy Command</button>
+      </div>
+      <pre id="psSnippet">$pkg = Get-AppxPackage -Name "*Claude*" | Select-Object -First 1
+Write-Host "Installed:" $pkg.PackageFullName
+$bin = Get-ChildItem $pkg.InstallLocation -Recurse -Filter "*umber-finch*" -ErrorAction SilentlyContinue
+Write-Host "umber-finch.bin present:" ([bool]$bin)
+$asar = Join-Path $pkg.InstallLocation "app\resources\ion-dist.asar"
+if (Test-Path $asar) {
+  $hit = Select-String -Path $asar -Pattern "device_check_token" -SimpleMatch -Quiet
+  Write-Host "device_check_token plumbing still in app:" $hit
+}</pre>
+    </div>
+    <p class="src">Tip: If you plan to file a legal or regulatory complaint, preserve your logs and package hashes <strong>before</strong> uninstalling or resetting Claude Desktop.</p>
   </section>
 
-  <section>
-    <h2>Sources</h2>
-    <p class="src">Independent teardown of the Claude Desktop binary by the developers publishing as LiteLoaderCC (GitHub, Dec 2026). Reporting by Decrypt, GovInfoSecurity/ISMG, and Investing.com. Anthropic's public acknowledgement via its staff on X. The original teardown is mirrored in the project repository.</p>
+  <section id="action">
+    <h2>Take Action: Demand Disclosure, Deletion &amp; Accountability</h2>
+    <p class="narrow">Because the reports were one-way encrypted, only Anthropic knows whether your machine was scanned and what left it. Fill in your details below (everything stays 100% in your browser—nothing is sent to any server) to generate a direct demand email.</p>
+
+    <div class="builder-grid">
+      <div class="field">
+        <label for="uName">Your Name</label>
+        <input id="uName" type="text" placeholder="Jane Doe">
+      </div>
+      <div class="field">
+        <label for="uEmail">Claude Account Email</label>
+        <input id="uEmail" type="email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="uState">Your State / Region</label>
+        <input id="uState" type="text" placeholder="North Carolina">
+      </div>
+    </div>
+
+    <div class="email-preview" id="emailPreview" aria-live="polite"></div>
+
+    <div class="share-row">
+      <button type="button" class="btn btn-primary" id="copyEmailBtn">Copy Demand Email</button>
+      <a class="btn" id="mailtoBtn" href="#">Open in Email App</a>
+      <a class="btn" href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener noreferrer">File FTC Complaint</a>
+      <a class="btn" href="https://www.naag.org/find-my-ag/" target="_blank" rel="noopener noreferrer">Find Your State AG</a>
+    </div>
+  </section>
+
+  <section id="faq" class="narrow">
+    <h2>Common Questions</h2>
+    <details>
+      <summary>Did this affect Claude Code CLI or Claude Desktop?</summary>
+      <p>The documented "Umber Finch" module shipped inside <strong>Claude Desktop for Windows</strong>. Earlier in 2026 there were separate reports about Claude Desktop macOS browser manifests and a Claude Code tracker, which are distinct incidents.</p>
+    </details>
+    <details>
+      <summary>Can I surgically remove the remaining reporting code without uninstalling?</summary>
+      <p>No. On Windows, Claude Desktop is a Microsoft-signed AppX/MSIX package inside a protected directory. Modifying <code>ion-dist.asar</code> breaks the signature, and blocking <code>api.anthropic.com</code> blocks normal Claude usage. Your real choices are keeping <code>20.3155.2+</code> (where the encrypted payload is absent) or uninstalling Claude Desktop.</p>
+    </details>
+    <details>
+      <summary>Where are the primary sources?</summary>
+      <p>Independent binary teardown by LiteLoaderCC (GitHub, Dec 25, 2026; mirrored in the <a href="https://github.com/uglyjpegs/claude-spyware-report" target="_blank" rel="noopener noreferrer">project repository</a>), reporting by Decrypt, GovInfoSecurity/ISMG, and Investing.com, plus Anthropic's public acknowledgement on X (Dec 27–28, 2026).</p>
+    </details>
   </section>
 </main>
 
 <footer class="wrap">
-  <p>Independent documentation. Not affiliated with or endorsed by Anthropic. "Claude" and "Anthropic" identify the products and company discussed. The technical findings are sourced to a public teardown that Anthropic has not disputed; Anthropic's quoted statements are its own.</p>
+  <p>Independent documentation. Not affiliated with or endorsed by Anthropic. "Claude" and "Anthropic" identify the products and company discussed. Technical findings are sourced to a public teardown Anthropic has not disputed; Anthropic's quoted statements are its own.</p>
 </footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Expanded figure view">
+  <div class="lightbox-bar">
+    <span id="lightboxCap" style="font-size:.88rem;color:var(--muted)">Figure</span>
+    <button type="button" class="btn btn-sm" id="closeLightbox">Close (Esc)</button>
+  </div>
+  <img id="lightboxImg" src="" alt="">
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+<script>
+(() => {
+  const URL_CANON = 'https://claude-spyware-report.vercel.app/';
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+  async function copyText(text, msg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(msg || 'Copied');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      showToast(msg || 'Copied');
+    }
+  }
+
+  // Reading progress bar
+  const bar = document.getElementById('progressBar');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = h > 0 ? Math.min(100, (window.scrollY / h) * 100) + '%' : '0%';
+  }, { passive: true });
+
+  // Copy URL buttons
+  document.getElementById('copyLinkTop').addEventListener('click', () => copyText(URL_CANON, 'Report link copied'));
+  document.getElementById('copyLinkHero').addEventListener('click', () => copyText(URL_CANON, 'Report link copied'));
+
+  // Interactive Check Explorer (Tabs + Search)
+  const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+  const cards = Array.from(document.querySelectorAll('.check-card'));
+  const searchInput = document.getElementById('checkSearch');
+  let activeCat = 'all';
+
+  function applyFilter() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const catOk = activeCat === 'all' || card.dataset.cat === activeCat;
+      const textOk = !q || card.textContent.toLowerCase().includes(q);
+      card.hidden = !(catOk && textOk);
+    });
+  }
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat;
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t === btn)));
+      applyFilter();
+    });
+  });
+  searchInput.addEventListener('input', applyFilter);
+
+  // Copy PowerShell snippet
+  document.getElementById('copyPsBtn').addEventListener('click', () => {
+    copyText(document.getElementById('psSnippet').textContent, 'PowerShell check copied');
+  });
+
+  // Lightbox for Figures
+  const dialog = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  const lbCap = document.getElementById('lightboxCap');
+  document.querySelectorAll('img[data-lightbox]').forEach(img => {
+    img.addEventListener('click', () => {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      const cap = img.closest('figure')?.querySelector('figcaption span');
+      lbCap.textContent = cap ? cap.textContent : 'Figure';
+      dialog.showModal();
+    });
+  });
+  document.getElementById('closeLightbox').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+
+  // Demand Email Builder
+  const uName = document.getElementById('uName');
+  const uEmail = document.getElementById('uEmail');
+  const uState = document.getElementById('uState');
+  const preview = document.getElementById('emailPreview');
+  const mailtoBtn = document.getElementById('mailtoBtn');
+
+  function buildEmail() {
+    const name = uName.value.trim() || '[YOUR NAME]';
+    const email = uEmail.value.trim() || '[YOUR CLAUDE EMAIL]';
+    const state = uState.value.trim() || '[YOUR STATE]';
+    const subj = `Unauthorized Device Scan ("Umber Finch") — Demand for Disclosure, Deletion & Compensation (${name})`;
+    const body =
+`To: privacy@anthropic.com, legal@anthropic.com
+Subject: ${subj}
+
+Hello Anthropic Legal & Privacy Teams,
+
+I am a Claude Desktop for Windows user (${email}, located in ${state}). I ran versions of Claude Desktop that shipped with your hidden "Umber Finch" device-inspection module without my knowledge or consent.
+
+I am demanding three things in writing within 14 days:
+
+1. FULL DISCLOSURE: Confirm whether my account or device was scanned, the exact dates, and every data field collected or transmitted from my computer.
+2. COMPLETE DELETION: Permanently delete all device-scan data and derived records tied to my account or hardware, and confirm deletion in writing (while preserving audit records of the scan itself for any legal review).
+3. COMPENSATION: Running a concealed hardware and activity scanner on my personal computer without consent is unacceptable. Tell me what compensation Anthropic is offering to resolve this matter directly before I escalate to counsel, the FTC, and my State Attorney General.
+
+Regards,
+${name}
+${email}`;
+    preview.textContent = body;
+    const mailBody = body.split('\n\n').slice(1).join('\n\n');
+    mailtoBtn.href = `mailto:privacy@anthropic.com,legal@anthropic.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(mailBody)}`;
+  }
+  [uName, uEmail, uState].forEach(el => el.addEventListener('input', buildEmail));
+  buildEmail();
+
+  document.getElementById('copyEmailBtn').addEventListener('click', () => {
+    copyText(preview.textContent, 'Demand email copied');
+  });
+})();
+</script>
 </body>
 </html>
