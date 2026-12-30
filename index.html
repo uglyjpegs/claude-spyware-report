@@ -198,7 +198,7 @@
     <h1>Anthropic shipped hidden software that scanned users' computers.</h1>
     <p class="lede">Claude Desktop secretly inspected the Windows machines of people who installed it—pulling public keys from the hardware security chip, counting keystrokes, checking antivirus status, and mapping local networks—then shipped back an encrypted report only Anthropic can read. Nobody was asked. There was no opt-out.</p>
     <div class="meta-row">
-      <span>Updated: <strong>29 December 2026</strong></span>
+      <span>Updated: <strong>30 December 2026</strong></span>
       <span>Target: <strong>Claude Desktop (Windows)</strong></span>
       <span>Source code &amp; teardown: <a href="https://github.com/uglyjpegs/claude-spyware-report" target="_blank" rel="noopener noreferrer">GitHub Repository</a></span>
     </div>
@@ -226,9 +226,9 @@
         <p class="stat-sub">No disclosure dialog and no user setting to turn it off.</p>
       </div>
       <div class="stat-card">
-        <p class="stat-val amber">Active Code</p>
+        <p class="stat-val amber">2 More Found</p>
         <p class="stat-lbl">Still in 20.3155.2</p>
-        <p class="stat-sub">Payload removed; <code>device_check_token</code> plumbing remains.</p>
+        <p class="stat-sub"><strong>Glistening Summit</strong> (8x) &amp; <strong>Sift</strong> remain in <code>ion-dist.asar</code>.</p>
       </div>
     </div>
   </div>
@@ -387,21 +387,26 @@
 
     <div class="narrow">
       <div class="admit">
-        <p><strong>Anthropic admitted it publicly</strong> after independent researchers exposed the module:</p>
+        <p><strong>Anthropic admitted it publicly (updated Dec 29–30, 2026)</strong> after independent researchers exposed the module:</p>
         <blockquote>"This was a test on some Claude Desktop accounts to help us catch account farms and people who resell access to Claude… It didn't read your chats and we've turned off the test."</blockquote>
       </div>
-      <p>Anthropic does not deny building it, shipping it, or running it on users' machines. Its defense is that it was a "test" aimed at rule-breakers. To look for a few, it silently scanned paying users' personal computers with zero notice and zero opt-out.</p>
+      <p>In follow-up disclosures, Anthropic acknowledged the test ran from <strong>December 15 to December 27, 2026</strong>, targeted <strong>fewer than 10%</strong> of personal Free, Pro, Max, and Ultra Claude Desktop accounts (not Team, Enterprise, API, or Claude Code CLI), admitted the code was <em>"broader than the test required,"</em> and promised to delete the collected data.</p>
     </div>
   </section>
 
   <section id="audit">
     <h2>Direct Machine Audit: What Was Removed vs. What Remains</h2>
-    <p class="narrow">Read-only forensic inspection of an affected Windows 10 desktop confirmed that the machine ran builds carrying the scanner (<code>19.39161.4</code> and <code>20.3155.1</code>). On December 28, build <code>20.3155.2</code> removed <code>umber-finch.bin</code>—<strong>but left the reporting plumbing intact inside the signed app package.</strong></p>
+    <p class="narrow">Read-only forensic inspection of an affected Windows 10 desktop confirmed that the machine ran builds carrying the scanner (<code>19.39161.4</code> and <code>20.3155.1</code>). On December 28, build <code>20.3155.2</code> removed <code>umber-finch.bin</code>—<strong>but left two additional fingerprinting/anti-fraud modules and the reporting plumbing intact inside the signed app package:</strong></p>
+    <ul class="narrow">
+      <li><strong>Glistening Summit (<code>cai_glistening_summit</code> — 8 occurrences in <code>ion-dist.asar</code>):</strong> Wired directly into <code>SendBrowserReport</code> and <code>POST /api/organizations/{org}/device_check_token</code>, capable of collecting ~23+ browser/hardware signals (OS, timezone, CPU threads, approximate memory, WebGL GPU vendor/renderer, canvas fingerprint, and automation flags).</li>
+      <li><strong>Sift (<code>signin:sift-off</code> in <code>ion-dist.asar</code>):</strong> Third-party fraud and device-fingerprinting integration embedded in the sign-in flow.</li>
+      <li><strong>Claude Code CLI check (<code>2.1.353</code> &amp; <code>2.1.358</code>):</strong> Direct binary inspection of <code>claude.exe</code> found <strong>0 occurrences</strong> of <code>umber-finch</code>, <code>cai_glistening_summit</code>, <code>device_check_token</code>, or <code>sift</code>—these modules shipped in Claude Desktop.</li>
+    </ul>
 
     <figure class="report-fig">
-      <img src="assets/fig2-version-audit.png" width="1400" height="720" alt="Figure 2: Forensic build audit matrix comparing Claude Desktop 19.39161.4 and 20.3155.1 against current build 20.3155.2. Shows umber-finch.bin removed, while POST device_check_token, SendBrowserReport, afterSignInReport, d39 hardware-key field, and MachineGuid remain present and server-controlled, with user opt-out absent." data-lightbox>
+      <img src="assets/fig2-version-audit.png" width="1400" height="820" alt="Figure 2: Forensic build audit matrix comparing Claude Desktop 19.39161.4 and 20.3155.1 against current build 20.3155.2. Shows umber-finch.bin removed, while cai_glistening_summit (Glistening Summit, 8x), signin:sift-off (Sift), POST device_check_token, SendBrowserReport, afterSignInReport, d39 hardware-key field, and MachineGuid remain present and server-controlled, with user opt-out absent." data-lightbox>
       <figcaption>
-        <span><strong>Figure 2.</strong> Direct read-only audit of Windows AppXDeployment history and signed ASAR packages (2026-12-29). Click image to zoom.</span>
+        <span><strong>Figure 2.</strong> Direct read-only audit of Windows AppXDeployment history and signed ASAR packages (updated 2026-12-30). Click image to zoom.</span>
         <span class="fig-actions">
           <a class="btn btn-sm" href="assets/fig2-version-audit.png" download="umber-finch-build-audit.png">Download PNG</a>
         </span>
@@ -464,8 +469,10 @@ $bin = Get-ChildItem $pkg.InstallLocation -Recurse -Filter "*umber-finch*" -Erro
 Write-Host "umber-finch.bin present:" ([bool]$bin)
 $asar = Join-Path $pkg.InstallLocation "app\resources\ion-dist.asar"
 if (Test-Path $asar) {
-  $hit = Select-String -Path $asar -Pattern "device_check_token" -SimpleMatch -Quiet
-  Write-Host "device_check_token plumbing still in app:" $hit
+  foreach ($pat in @("device_check_token", "cai_glistening_summit", "signin:sift-off")) {
+    $hit = Select-String -Path $asar -Pattern $pat -SimpleMatch -Quiet
+    Write-Host "${pat} present in app:" $hit
+  }
 }</pre>
     </div>
     <p class="src">Tip: If you plan to file a legal or regulatory complaint, preserve your logs and package hashes <strong>before</strong> uninstalling or resetting Claude Desktop.</p>
