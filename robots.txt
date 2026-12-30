@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://claude-spyware-report.vercel.app/sitemap.xml
